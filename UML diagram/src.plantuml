@@ -1,0 +1,365 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class AboutDialog {
+  + AboutDialog(): 
+}
+class AnalysisEngine {
+  + AnalysisEngine(): 
+  - targetWordCount: int
+  - guessHistory: List<GuessResult>
+  - possibleAnswers: Set<String>
+  + refreshState(boolean): void
+  + getBestGuesses(int): List<WordSuggestion>
+  - filterPossibleAnswers(GuessResult): Set<String>
+  - calculateExpectedGuessesLegacy(Map<String, Set<String>>, int): double
+  + reset(): void
+  - calculateExpectedGuesses(double, int): double
+  + clearTranspositionTable(): void
+  - calculateEntropy(Map<String, Set<String>>, int): double
+  - calculateExpectedRemainingAnswers(Map<String, Set<String>>, int): double
+  - calculateGuessMetricsParallel(Set<String>, Set<String>, int): Map<String, Double>[]
+  + analyzeGuess(String): WordSuggestion
+  - getPatternGroups(String, Set<String>): Map<String, Set<String>>
+  - calculateGuessMetricsSingle(String, Set<String>): GuessMetrics
+  + reloadWordLists(): void
+  - clearFutures(): void
+  + refreshState(): void
+  + updateWithGuess(GuessResult): void
+  # validateInput(String): boolean
+   guessHistory: List<GuessResult>
+   confidence: double
+   possibleAnswersCount: int
+   targetWordCount: int
+   possibleAnswers: Set<String>
+}
+class AnalysisInterruptedException {
+  + AnalysisInterruptedException(): 
+}
+class AnalysisPanel {
+  + AnalysisPanel(AnalysisEngine): 
+  - root: VBox
+  - updateSuggestionsView(): void
+  + reset(): void
+  - updateSuggestionsAsync(): void
+  - toggleCustomGuessField(): void
+  + updateAnalysis(): void
+  - updateStats(): void
+  - analyzeCustomGuess(): void
+  - initializeComponents(): void
+  - toggleSuggestionsView(): void
+  - updatePossibleAnswers(): void
+  - updateToggleButtonIcon(): void
+  - updateChart(List<WordSuggestion>): void
+  - setupLayout(): void
+  - setupTableColumns(): void
+  - updateSuggestionsUI(List<WordSuggestion>): void
+   root: VBox
+}
+class BoardState {
+  + BoardState(): 
+}
+enum ChartMetric << enumeration >> {
+  - ChartMetric(String): 
+  + valueOf(String): ChartMetric
+  + toString(): String
+  + values(): ChartMetric[]
+}
+class EngineSettings {
+  - EngineSettings(): 
+  - allowAllGuesses: boolean
+  - showEntropy: boolean
+  - threadCount: int
+  - suggestionsViewMode: SuggestionsViewMode
+  - maxSuggestions: int
+  - instance: EngineSettings
+  - prioritizeAnswers: boolean
+  - showExpectedGuesses: boolean
+   instance: EngineSettings
+   suggestionsViewMode: SuggestionsViewMode
+   maxSuggestions: int
+   showExpectedGuesses: boolean
+   threadCount: int
+   showEntropy: boolean
+   allowAllGuesses: boolean
+   prioritizeAnswers: boolean
+}
+class Entry {
+  + Entry(List<WordSuggestion>, int): 
+  - computedGuessCount: int
+  - suggestions: List<WordSuggestion>
+   suggestions: List<WordSuggestion>
+   computedGuessCount: int
+}
+class Functional {
+  + Functional(): 
+}
+enum GameMode << enumeration >> {
+  - GameMode(String): 
+  + values(): GameMode[]
+  + valueOf(String): GameMode
+  + toString(): String
+}
+class GameState {
+  + GameState(): 
+  - wordListLoader: WordListLoader
+  - WORD_LENGTH: int
+  - secretWord: String
+  - gameOver: boolean
+  - MAX_GUESSES: int
+  - gameWon: boolean
+  - guesses: ObservableList<GuessResult>
+  + deleteGuess(int): void
+  + updateGuessResults(int, LetterResult[]): GuessResult
+  + reset(): void
+  + startNewGame(): void
+  + startNewGameWithWord(String): void
+  + loadFromBoardState(BoardState): void
+  + makeSolverGuess(String, LetterResult[]): GuessResult
+  + isValidGuess(String): boolean
+  + canMakeGuess(): boolean
+  + makeGuess(String): GuessResult
+   gameOver: boolean
+   gameWon: boolean
+   WORD_LENGTH: int
+   guessCount: int
+   secretWord: String
+   guesses: ObservableList<GuessResult>
+   MAX_GUESSES: int
+   remainingGuesses: int
+   wordListLoader: WordListLoader
+}
+class Guess {
+  + Guess(): 
+}
+entity GuessMetrics << record >> {
+  + GuessMetrics(double, double, double): 
+  + entropy(): double
+  + expectedRemaining(): double
+  + expectedGuesses(): double
+}
+class GuessResult {
+  + GuessResult(String, LetterResult[]): 
+  - guess: String
+  - results: LetterResult[]
+  + toString(): String
+  + getResult(int): LetterResult
+   correct: boolean
+   patternString: String
+   results: LetterResult[]
+   guess: String
+}
+enum LetterResult << enumeration >> {
+  + LetterResult(): 
+  + valueOf(String): LetterResult
+  + values(): LetterResult[]
+}
+class MainController {
+  + MainController(): 
+  - root: StackPane
+  - setAnswer(): void
+  - showSettings(): void
+  - setupCallbacks(): void
+  - startNewGame(): void
+  - uploadImage(): void
+  - setupEventHandlers(): void
+  - initUI(): void
+  - loadBoardState(BoardState): void
+  - switchMode(GameMode): void
+  - showAnswer(): void
+  - createAboutButton(): void
+  - pasteImage(): void
+  - showError(String, String): void
+  - showAbout(): void
+  - takeScreenshot(): void
+  - createActionBar(): void
+  - updateButtonsVisibility(): void
+  - setupLayout(): void
+   root: StackPane
+}
+interface Resettable << interface >> {
+  + reset(): void
+}
+entity Selection << record >> {
+  + Selection(String, String): 
+  + targetWordsPath(): String
+  + validWordsPath(): String
+}
+class ServerCommunicator {
+  + ServerCommunicator(): 
+  + processImageAsync(File): CompletableFuture<BoardState>
+  + processImage(File): BoardState
+}
+class SettingsDialog {
+  + SettingsDialog(AnalysisEngine): 
+  - saveSettings(): void
+  - setupLayout(): void
+  - loadCurrentSettings(): void
+  - setupEventHandlers(): void
+  - initializeComponents(): void
+   allowAllGuessesEnabled: boolean
+   suggestionsViewMode: SuggestionsViewMode
+   prioritizeAnswersEnabled: boolean
+   showEntropyEnabled: boolean
+   maxSuggestions: int
+   threadCount: int
+   showExpectedGuessesEnabled: boolean
+}
+enum SuggestionsViewMode << enumeration >> {
+  + SuggestionsViewMode(): 
+  + valueOf(String): SuggestionsViewMode
+  + values(): SuggestionsViewMode[]
+}
+class TranspositionTable {
+  + TranspositionTable(): 
+  + clear(): void
+  + getHash(List<GuessResult>, boolean): String
+  + size(): int
+  + update(String, List<WordSuggestion>, int): void
+  + get(String): Entry
+   empty: boolean
+}
+interface TriConsumer<A, B, C> << interface >> {
+  + accept(A, B, C): void
+}
+class UploadImageService {
+  + UploadImageService(ServerCommunicator): 
+  - onError: Consumer<String>
+  - onSuccess: Consumer<BoardState>
+  - onProcessingStart: Runnable
+  + uploadFile(Stage): void
+  + uploadScreenshot(Stage): void
+  + uploadClipboard(Stage): void
+  - processUploadedImage(File): void
+   onError: Consumer<String>
+   onProcessingStart: Runnable
+   onSuccess: Consumer<BoardState>
+}
+class WordListLoader {
+  - WordListLoader(): 
+  - validWords: Set<String>
+  - targetWords: Set<String>
+  - instance: WordListLoader
+  - loadWordsFromFile(String): List<String>
+  + getRandomTargetWord(Random): String
+  - loadWordsFromResource(String): List<String>
+  - loadWordLists(): void
+  + isTargetWord(String): boolean
+  + reload(): void
+  + reloadFromFiles(String, String): void
+  + isValidWord(String): boolean
+  - loadWords(String, String): List<String>
+   validWords: Set<String>
+   targetWordCount: int
+   instance: WordListLoader
+   validWordCount: int
+   targetWords: Set<String>
+}
+class WordListPickerDialog {
+  + WordListPickerDialog(): 
+  - chooseFile(TextField): void
+}
+class WordProcessor {
+  + WordProcessor(): 
+  # normalizeWord(String): String
+  # isAlphabetic(String): boolean
+  # isValidLength(String): boolean
+  # validateInput(String): boolean
+}
+class WordSuggestion {
+  + WordSuggestion(String, double, double, double, boolean): 
+  - word: String
+  - entropy: double
+  - isAnswer: boolean
+  - expectedRemaining: double
+  - expectedGuesses: double
+  + toString(): String
+   expectedGuesses: double
+   word: String
+   entropy: double
+   isAnswer: boolean
+   expectedRemaining: double
+}
+class WordValidator {
+  + WordValidator(): 
+  + isValidGuess(String): boolean
+  + evaluateGuess(String, String): GuessResult
+  # validateInput(String): boolean
+}
+class WordleApplication {
+  + WordleApplication(): 
+  - createInitThread(StackPane, StackPane): Thread
+  + main(String[]): void
+  + start(Stage): void
+  - createSplashScreen(): StackPane
+}
+class WordleBoard {
+  + WordleBoard(GameState): 
+  - root: VBox
+  - gameMode: GameMode
+  - onGuessesChanged: Runnable
+  - onGuessComplete: Consumer<GuessResult>
+  - showFeedbackSelector(String, LetterResult[]): void
+  - clearAllTiles(): void
+  - createFeedbackSelector(): void
+  - showMessage(String, Color): void
+  - deleteGuess(int): void
+  - updateTileDisplay(GuessResult, int, int): void
+  - createKeyboard(): void
+  - removeTileStyling(Label): void
+  - updateKeyboardVisibility(): void
+  + reset(): void
+  - updateRowWithGuess(int, GuessResult): void
+  - removeFromCurrentGuess(): void
+  - handleGeneralKeyboardInput(KeyEvent): void
+  - makeGuess(): void
+  + focus(): void
+  - updateColorButtonSelection(HBox, Button): void
+  - handleKeyboardFeedbackSelect(KeyEvent): void
+  - setupEventHandlers(): void
+  - updateCurrentGuessDisplay(): void
+  - deleteLastGuess(): void
+  - updateBoardDisplay(): void
+  - setupListeners(): void
+  - updateCurrentLetterHighlight(): void
+  - addToCurrentGuess(char): void
+  - setupLayout(): void
+  - updateKeyboard(GuessResult): void
+  - refreshKeyboard(): void
+  - clearCurrentGuess(): void
+  - checkFeedbackComplete(String, LetterResult[]): void
+  - createBoard(): void
+  - updateMessageLabel(): void
+  - showGuessError(String): void
+  - flashCurrentRowRed(): void
+  - initializeComponents(): void
+  - resetKeyboard(): void
+  - handleTileClick(int): void
+  - updateKeyAppearance(char, LetterResult): void
+   gameMode: GameMode
+   root: VBox
+   onGuessesChanged: Runnable
+   feedbackForCurrentLetter: LetterResult
+   onGuessComplete: Consumer<GuessResult>
+}
+
+AnalysisEngine                -[#008200,dashed]-^  Resettable                   
+AnalysisEngine                -[#000082,plain]-^  WordProcessor                
+AnalysisPanel                 -[#008200,dashed]-^  Resettable                   
+BoardState                    +-[#820000,plain]-  ServerCommunicator           
+ChartMetric                   +-[#820000,plain]-  AnalysisPanel                
+Entry                         +-[#820000,plain]-  TranspositionTable           
+GameMode                      +-[#820000,plain]-  MainController               
+GameState                     -[#008200,dashed]-^  Resettable                   
+Guess                         +-[#820000,plain]-  BoardState                   
+GuessMetrics                  +-[#820000,plain]-  AnalysisEngine               
+LetterResult                  +-[#820000,plain]-  GuessResult                  
+Selection                     +-[#820000,plain]-  WordListPickerDialog         
+SuggestionsViewMode           +-[#820000,plain]-  EngineSettings               
+TriConsumer                   +-[#820000,plain]-  Functional                   
+WordValidator                 -[#000082,plain]-^  WordProcessor                
+WordleBoard                   -[#008200,dashed]-^  Resettable                   
+@enduml
